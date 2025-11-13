@@ -1,0 +1,111 @@
+#include <stdio.h>      // For input/output functions
+#include <stdlib.h>     // For exit(), general utilities
+#include <unistd.h>     // For fork(), getpid(), getppid(), sleep()
+#include <sys/wait.h>   // For wait() system call
+
+// ---------- Parent uses Bubble Sort ----------
+void bubbleSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (a[j] > a[j + 1]) {        // Compare adjacent elements
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+}
+
+// ---------- Child uses Insertion Sort ----------
+void insertionSort(int a[], int n) {
+    for (int i = 1; i < n; i++) {
+        int key = a[i];
+        int j = i - 1;
+        // Move larger elements one position ahead
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+
+// ---------- Utility to print the array ----------
+void printArray(int a[], int n) {
+    for (int i = 0; i < n; i++)
+        printf("%d ", a[i]);
+    printf("\n");
+}
+
+// ---------- MAIN FUNCTION ----------
+int main() {
+    int n, a[20], ch;
+
+    // Step 1: Accept input from user
+    printf("Enter number of integers (max 20): ");
+    scanf("%d", &n);
+    printf("Enter integers: ");
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    // Step 2: Ask user which case to demonstrate
+    printf("\n1. Normal Execution (Parent waits)\n");
+    printf("2. Zombie Process (Parent delays wait)\n");
+    printf("3. Orphan Process (Parent exits early)\n");
+    printf("Enter your choice: ");
+    scanf("%d", &ch);
+
+    // Step 3: Create a new process
+    pid_t pid = fork();   // fork() duplicates the current process
+
+    // Step 4: Check which process is running
+    if (pid == 0) {  // Child process
+        printf("\n--- Child Process ---\n");
+        printf("Child PID = %d, Parent PID = %d\n", getpid(), getppid());
+
+        // Child sorts using insertion sort
+        insertionSort(a, n);
+        printf("Child Sorted Array (Insertion Sort): ");
+        printArray(a, n);
+
+        // If orphan case chosen, parent exits early → child becomes orphan
+        if (ch == 3) {
+            printf("Child sleeping for 10s... (Parent will exit)\n");
+            sleep(10); // Gives time for parent to exit
+            printf("Child new Parent PID = %d (adopted by init)\n", getppid());
+        }
+
+        printf("Child exiting now...\n");
+        exit(0); // Child process terminates
+    }
+    else {  // Parent process
+        printf("\n--- Parent Process ---\n");
+        printf("Parent PID = %d, Child PID = %d\n", getpid(), pid);
+
+        // Parent sorts using bubble sort
+        bubbleSort(a, n);
+        printf("Parent Sorted Array (Bubble Sort): ");
+        printArray(a, n);
+
+        // Case 1: Normal execution → parent waits for child
+        if (ch == 1) {
+            wait(NULL);  // Waits for child to complete
+            printf("Parent: Child finished execution.\n");
+        }
+
+        // Case 2: Zombie demonstration
+        else if (ch == 2) {
+            printf("Parent sleeping for 10s... (Child becomes zombie)\n");
+            sleep(10);   // Child finishes but parent hasn't called wait yet
+            printf("Now parent calls wait() to clean zombie.\n");
+            wait(NULL);  // Removes zombie entry from process table
+            printf("Zombie cleared successfully.\n");
+        }
+
+        // Case 3: Orphan demonstration
+        else if (ch == 3) {
+            printf("Parent exiting immediately... (Child becomes orphan)\n");
+            exit(0); // Parent exits before child → child becomes orphan
+        }
+    }
+
+    return 0;
+}

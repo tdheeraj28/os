@@ -1,0 +1,51 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// ---------- Binary Search Function ----------
+int binarySearch(int arr[], int n, int key) {
+    int low = 0, high = n - 1;
+
+    while (low <= high) {
+        int mid = (low + high) / 2;
+
+        if (arr[mid] == key)
+            return mid;               // Found the key
+        else if (arr[mid] < key)
+            low = mid + 1;            // Search right half
+        else
+            high = mid - 1;           // Search left half
+    }
+    return -1; // Not found
+}
+
+// ---------- MAIN FUNCTION ----------
+int main(int argc, char *argv[]) {
+    int arr[20], n = argc - 1;
+
+    // Step 1: Convert command-line arguments to integers
+    for (int i = 1; i < argc; i++)
+        arr[i - 1] = atoi(argv[i]);
+
+    // Step 2: Display the array received from parent
+    printf("\nChild Process:\n");
+    printf("Sorted Array Received: ");
+    for (int i = 0; i < n; i++)
+        printf("%d ", arr[i]);
+    printf("\n");
+
+    // Step 3: Accept the key to search
+    int key;
+    printf("Enter number to search: ");
+    scanf("%d", &key);
+
+    // Step 4: Perform binary search
+    int pos = binarySearch(arr, n, key);
+
+    // Step 5: Print result
+    if (pos >= 0)
+        printf("Element %d found at index %d (0-based)\n", key, pos);
+    else
+        printf("Element %d not found in the array.\n", key);
+
+    return 0;
+}

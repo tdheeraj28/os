@@ -1,0 +1,49 @@
+#include <stdio.h>      // Standard input-output functions
+#include <stdlib.h>     // For general utilities
+#include <unistd.h>     // For system calls like read(), close()
+#include <fcntl.h>      // For open() and related constants
+#include <sys/stat.h>   // For mkfifo()
+#include <ctype.h>      // For character classification functions like isspace()
+
+int main() {
+    int fd;                     // File descriptor for FIFO
+    char str[200];              // Buffer to store data read from FIFO
+    int chars = 0, words = 0, lines = 0; // Counters for statistics
+    int in_word = 0;            // Flag to detect word boundaries
+
+    // Create the FIFO if it doesn’t already exist
+    mkfifo("fifo1", 0666);
+
+    // Open the FIFO for reading (blocks until writer opens it for writing)
+    fd = open("fifo1", O_RDONLY);
+
+    // Read data from FIFO in chunks and process it
+    while (read(fd, str, sizeof(str)) > 0) {
+        for (int i = 0; str[i] != '\0'; i++) {
+            chars++; // Increment character count for every valid character
+
+            // Count lines whenever a newline character is found
+            if (str[i] == '\n')
+                lines++;
+
+            // Detect word boundaries
+            if (isspace(str[i])) // If the current character is space, tab, or newline
+                in_word = 0;     // End of a word
+            else if (in_word == 0) {
+                in_word = 1;     // Start of a new word
+                words++;
+            }
+        }
+    }
+
+    // Close FIFO after reading all content
+    close(fd);
+
+    // Display final text statistics
+    printf("\n--- Text Statistics ---\n");
+    printf("Characters: %d\n", chars);
+    printf("Words: %d\n", words);
+    printf("Lines: %d\n", lines);
+
+    return 0; // Successful program termination
+}

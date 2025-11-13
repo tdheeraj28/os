@@ -1,0 +1,88 @@
+#!/bin/bash
+echo "Employee Database Program"
+echo "Enter the file name to store employee data:"
+read fname
+touch $fname
+
+while true
+do
+    echo
+    echo "========= Employee Database Menu ========="
+    echo "1) Create Employee Book"
+    echo "2) View Employee Data"
+    echo "3) Insert a Record"
+    echo "4) Delete a Record"
+    echo "5) Modify a Record"
+    echo "6) Exit"
+    echo "=========================================="
+    echo "Enter your choice:"
+    read choice
+
+    case $choice in
+        1)
+            echo "EMPNO | Name | Mobile" > $fname
+            echo "Enter the number of employee records to create:"
+            read n
+            for ((i=1; i<=n; i++))
+            do
+                echo "Enter Employee Number:"
+                read empno
+                echo "Enter Employee Name:"
+                read name
+                echo "Enter Mobile Number:"
+                read mobile
+                echo "$empno | $name | $mobile" >> $fname
+            done
+            echo "Employee Book created successfully!"
+            ;;
+
+        2)
+            echo
+            echo "========== Employee Data =========="
+            cat $fname
+            echo "==================================="
+            ;;
+
+        3)
+            echo "Enter Employee Number:"
+            read empno
+            echo "Enter Employee Name:"
+            read name
+            echo "Enter Mobile Number:"
+            read mobile
+            echo "$empno | $name | $mobile" >> $fname
+            echo "Record inserted successfully!"
+            ;;
+
+        4)
+            echo "Enter Employee Number to delete:"
+            read empno
+            grep -v "$empno" $fname > temp && mv temp $fname
+            echo "Record deleted successfully!"
+            ;;
+
+        5)
+            echo "Enter Employee Number to modify:"
+            read empno
+            grep -v "$empno" $fname > temp && mv temp $fname
+
+            echo "Enter new Employee Number:"
+            read new_empno
+            echo "Enter new Employee Name:"
+            read new_name
+            echo "Enter new Mobile Number:"
+            read new_mobile
+            echo "$new_empno | $new_name | $new_mobile" >> $fname
+            echo "Record modified successfully!"
+            ;;
+
+        6)
+            echo "Exiting Employee Database Program..."
+            break
+            ;;
+
+        *)
+            echo "Invalid choice! Please enter a valid option (1-6)."
+            ;;
+    esac
+done

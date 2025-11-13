@@ -1,0 +1,134 @@
+#include <stdio.h>  // Header file for standard input/output functions
+
+int main() {  // Main function — program execution starts here
+
+    // Page reference string and basic parameters
+    int pages[20] = {1, 2, 1, 5, 1, 5, 4, 1, 2, 2, 1, 4, 3, 4, 5, 2, 1};
+    int n = 17;           // Total number of pages in the reference string
+    int frames = 4;       // Total number of available memory frames
+    int f[10];            // Array to represent pages currently in memory
+    int faults = 0;       // Count of page faults
+    int flag, count = 0;  // Control variables
+
+    // ---------- FCFS (First Come First Serve) ----------
+    printf("\n--- FCFS Page Replacement ---\n");
+
+    // Initialize all frames as empty (-1 indicates no page loaded)
+    for (int i = 0; i < frames; i++)
+        f[i] = -1;
+
+    // Traverse each page in the reference string
+    for (int i = 0; i < n; i++) {
+        flag = 0;
+
+        // Check whether the current page already exists in any frame
+        for (int j = 0; j < frames; j++) {
+            if (f[j] == pages[i]) {
+                flag = 1;  // Page found → no page fault
+                break;
+            }
+        }
+
+        // If page not found → Page Fault occurs
+        if (!flag) {
+            // Replace the oldest page (according to FCFS rule)
+            // Uses circular replacement based on count variable
+            f[count % frames] = pages[i];
+            count++;
+            faults++;
+        }
+
+        // Display current frame status after processing this page
+        printf("After page %2d: ", pages[i]);
+        for (int j = 0; j < frames; j++) {
+            if (f[j] != -1)
+                printf("%d ", f[j]);
+            else
+                printf("- ");
+        }
+        printf("\n");
+    }
+
+    // Display total number of page faults for FCFS
+    printf("Total Page Faults (FCFS): %d\n", faults);
+
+
+
+    // ---------- OPTIMAL Page Replacement ----------
+    printf("\n--- OPTIMAL Page Replacement ---\n");
+
+    // Reset all frames to empty before starting Optimal algorithm
+    for (int i = 0; i < frames; i++)
+        f[i] = -1;
+
+    faults = 0;  // Reset page fault count
+
+    // Traverse through the entire reference string
+    for (int i = 0; i < n; i++) {
+        flag = 0;
+
+        // Check if current page already exists in frames
+        for (int j = 0; j < frames; j++) {
+            if (f[j] == pages[i]) {
+                flag = 1;  // Page already exists → No page fault
+                break;
+            }
+        }
+
+        // If the page is not found → Page Fault
+        if (!flag) {
+            int pos = -1;          // Position to replace
+            int farthest = i + 1;  // Track the farthest future use
+            int idx = -1;
+
+            // Find the page in memory that will not be used for the longest time
+            for (int j = 0; j < frames; j++) {
+                if (f[j] == -1) {   // Empty frame found → place page directly
+                    pos = j;
+                    break;
+                }
+
+                // Search ahead in the page reference string
+                int k;
+                for (k = i + 1; k < n; k++)
+                    if (f[j] == pages[k])  // Find when this frame’s page will be used next
+                        break;
+
+                // If page is used later than all others, or not used again at all → mark for replacement
+                if (k > farthest) {
+                    farthest = k;
+                    pos = j;
+                }
+
+                // If the page is never used again in future → replace immediately
+                if (k == n) {
+                    pos = j;
+                    break;
+                }
+            }
+
+            // If all pages are used soon (edge case), replace the first one
+            if (pos == -1)
+                pos = 0;
+
+            // Replace the selected page with the new one
+            f[pos] = pages[i];
+            faults++;
+        }
+
+        // Display frame content after each page is processed
+        printf("After page %2d: ", pages[i]);
+        for (int j = 0; j < frames; j++) {
+            if (f[j] != -1)
+                printf("%d ", f[j]);
+            else
+                printf("- ");
+        }
+        printf("\n");
+    }
+
+    // Display total number of page faults for Optimal Algorithm
+    printf("Total Page Faults (Optimal): %d\n", faults);
+
+    return 0;  // Program executed successfully
+}

@@ -1,0 +1,55 @@
+#include <stdio.h>      // For input/output functions like printf(), fgets(), perror()
+#include <stdlib.h>     // For general utilities like exit()
+#include <sys/ipc.h>    // For inter-process communication (IPC) key definitions
+#include <sys/shm.h>    // For shared memory functions (shmget, shmat, shmdt)
+#include <string.h>     // For string operations (optional)
+#include <unistd.h>     // For standard symbolic constants and sleep()
+
+#define SHM_KEY 1234    // Define a unique shared memory key to identify the memory segment
+
+int main() {            // Program execution starts here
+    int shmid;          // Variable to store shared memory ID returned by shmget()
+    char *shared_msg;   // Pointer to access shared memory contents
+
+    // Step 1: Create (or access) a shared memory segment of size 1024 bytes
+    // shmget() returns a unique ID for the shared memory segment.
+    // Parameters:
+    // SHM_KEY – unique identifier
+    // 1024 – size of shared memory in bytes
+    // 0666 – read/write permission for all users
+    // IPC_CREAT – create the segment if it doesn’t exist already
+    shmid = shmget(SHM_KEY, 1024, 0666 | IPC_CREAT);
+    if (shmid == -1) {   // Check if creation failed
+        perror("shmget");  // Display error message
+        exit(1);           // Exit program with error code
+    }
+
+    // Step 2: Attach the shared memory segment to this process's address space
+    // shmat() returns a pointer to the shared memory area.
+    shared_msg = (char*) shmat(shmid, NULL, 0);
+    if (shared_msg == (char*) -1) {  // Check if attachment failed
+        perror("shmat");             // Display error message
+        exit(1);
+    }
+
+    // Step 3: Write a message into the shared memory
+    printf("Enter message to write in shared memory:\n");
+    fgets(shared_msg, 1024, stdin);  // Read input from the user and store it in shared memory
+
+    // Display confirmation message
+    printf("Message written to shared memory.\n");
+    printf("Waiting before detaching...\n");
+
+    // Step 4: Pause for a few seconds (to give reader process time to access the message)
+    sleep(5);
+
+    // Step 5: Detach the shared memory segment from this process
+    // This disconnects the writer process from the shared memory area.
+    shmdt(shared_msg);
+
+    // Note: The shared memory segment is not deleted here so that
+    // another process (reader) can access it later.
+    // The reader process may delete it using shmctl() with IPC_RMID.
+
+    return 0;  // Program ends successfully
+}

@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+// ---------- Bubble Sort Function ----------
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+}
+
+// ---------- MAIN FUNCTION ----------
+int main() {
+    int n, arr[20];
+    printf("Enter number of elements (max 20): ");
+    scanf("%d", &n);
+
+    printf("Enter %d integers: ", n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+
+    // Step 1: Sort the array using bubble sort
+    bubbleSort(arr, n);
+
+    printf("\nSorted Array (Parent): ");
+    for (int i = 0; i < n; i++)
+        printf("%d ", arr[i]);
+    printf("\n");
+
+    // Step 2: Create child process
+    pid_t pid = fork();
+
+    if (pid < 0) {
+        perror("Fork failed");
+        exit(1);
+    }
+
+    // Step 3: Child process executes new program using execve()
+    else if (pid == 0) {
+        // Prepare arguments for execve()
+        char *args[25];
+        args[0] = "./child";  // Program to execute
+
+        // Convert integers to strings
+        for (int i = 0; i < n; i++) {
+            char *num = malloc(10);
+            sprintf(num, "%d", arr[i]);
+            args[i + 1] = num;
+        }
+
+        args[n + 1] = NULL;  // Last argument must be NULL
+
+        printf("Parent: Passing sorted array to child via execve...\n");
+
+        // Load child program with sorted array
+        execve(args[0], args, NULL);
+
+        // If execve fails
+        perror("Execve failed");
+        exit(1);
+    }
+
+    // Step 4: Parent waits for child to finish
+    else {
+        wait(NULL);
+        printf("Parent: Child finished execution.\n");
+    }
+
+    return 0;
+}

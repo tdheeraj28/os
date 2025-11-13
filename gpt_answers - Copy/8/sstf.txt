@@ -1,0 +1,47 @@
+#include <stdio.h>     // For input/output functions like printf()
+#include <stdlib.h>    // For utility functions like abs()
+
+int main() {           // Program execution starts here
+    int n = 9;         // Number of disk requests
+    int req[] = {27, 129, 110, 186, 147, 41, 10, 64, 120};  // Disk request queue
+    int head = 63;     // Initial position of the disk head
+    int total = 0;     // To store total head movement
+    int visited[9] = {0};  // To keep track of which requests have been serviced (0 = not visited, 1 = visited)
+
+    // Step 1: Display the initial setup
+    printf("Initial Head Position: %d\n", head);
+    printf("Request Queue: ");
+    for (int i = 0; i < n; i++)
+        printf("%d ", req[i]);
+    printf("\n\nSequence of Head Movement:\n");
+
+    // Step 2: Process each request based on the shortest seek time
+    // The SSTF algorithm always moves the head to the nearest unvisited request.
+    for (int i = 0; i < n; i++) {
+        int min = 9999;   // Initialize minimum difference as a large number
+        int pos = -1;     // Variable to store the index of the nearest request
+
+        // Step 3: Find the closest unvisited request to the current head
+        for (int j = 0; j < n; j++) {
+            if (!visited[j]) {  // If this request has not been serviced yet
+                int diff = abs(head - req[j]);  // Calculate distance from current head
+                if (diff < min) {               // Update if a closer request is found
+                    min = diff;
+                    pos = j;
+                }
+            }
+        }
+
+        // Step 4: Move head to the nearest request
+        visited[pos] = 1;               // Mark this request as serviced
+        total += abs(head - req[pos]);  // Add the movement distance to total
+        head = req[pos];                // Update head to the current request position
+        printf("%d ", head);            // Display the head movement sequence
+    }
+
+    // Step 5: Display results
+    printf("\n\nTotal Head Movement = %d Cylinders\n", total);
+    printf("Average Head Movement = %.2f\n", (float)total / n);
+
+    return 0;  // Successful program termination
+}

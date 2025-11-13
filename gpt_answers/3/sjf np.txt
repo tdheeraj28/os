@@ -1,0 +1,45 @@
+#include <stdio.h>  // Include standard libraries required for the program
+
+int main() {  // Main function - execution starts here
+    int n;
+    printf("Enter number of processes: ");  // Input/output statement for interacting with user or console
+    scanf("%d", &n);  // Input/output statement for interacting with user or console
+
+    int pid[10], at[10], bt[10], wt[10], tat[10], ct[10];
+    for (int i=0; i<n; i++) {  // Loop used for repeating a block of code multiple times
+        pid[i] = i+1;
+        printf("Enter Arrival Time and Burst Time for P%d: ", i+1);  // Input/output statement for interacting with user or console
+        scanf("%d %d", &at[i], &bt[i]);  // Input/output statement for interacting with user or console
+    }
+
+    int done[10] = {0}, completed = 0, time = 0;
+    float totalWT = 0;
+
+    while (completed < n) {
+        int idx = -1, minBT = 9999;
+        for (int i=0; i<n; i++) {  // Loop used for repeating a block of code multiple times
+            if (!done[i] && at[i] <= time && bt[i] < minBT) {  // Conditional statement to check certain conditions
+                minBT = bt[i];
+                idx = i;
+            }
+        }
+        if (idx == -1) {  // Conditional statement to check certain conditions
+            time++;
+            continue;
+        }
+        time += bt[idx];
+        ct[idx] = time;
+        tat[idx] = ct[idx] - at[idx];
+        wt[idx] = tat[idx] - bt[idx];
+        totalWT += wt[idx];
+        done[idx] = 1;
+        completed++;
+    }
+
+    printf("\nProcess\tAT\tBT\tWT\tTAT\tCT\n");  // Input/output statement for interacting with user or console
+    for (int i=0; i<n; i++)  // Loop used for repeating a block of code multiple times
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n", pid[i], at[i], bt[i], wt[i], tat[i], ct[i]);  // Input/output statement for interacting with user or console
+
+    printf("\nAverage Waiting Time = %.2f\n", totalWT / n);  // Input/output statement for interacting with user or console
+    return 0;  // Program ends successfully
+}

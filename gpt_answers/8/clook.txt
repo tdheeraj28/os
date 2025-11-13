@@ -1,0 +1,63 @@
+#include <stdio.h>     // For input/output functions like printf()
+#include <stdlib.h>    // For general utilities (like abs() and exit())
+
+int main() {           // Program execution starts here
+    int n = 9;         // Number of disk requests
+    int req[] = {27, 129, 110, 186, 147, 41, 10, 64, 120}; // Disk request queue
+    int head = 63;     // Initial position of the disk head
+    int total = 0;     // To store total head movement
+    int i, j, index = 0; // Loop counters and index variable
+
+    // Step 1: Sort all disk requests in ascending order
+    // This is done because the C-SCAN (Circular SCAN) algorithm services requests in one direction
+    // then jumps to the beginning and continues.
+    for (i = 0; i < n - 1; i++) {
+        for (j = 0; j < n - i - 1; j++) {
+            if (req[j] > req[j + 1]) {  // Compare adjacent elements
+                int t = req[j];          // Swap if out of order
+                req[j] = req[j + 1];
+                req[j + 1] = t;
+            }
+        }
+    }
+
+    // Step 2: Find the position (index) where the head should start servicing
+    // i.e., the first request greater than the current head position
+    for (i = 0; i < n; i++) {
+        if (head < req[i]) {
+            index = i;  // The head will start moving from this position
+            break;
+        }
+    }
+
+    printf("Initial Head Position: %d\n", head);
+    printf("Request Queue: 27 129 110 186 147 41 10 64 120\n\n");
+    printf("Sequence of Head Movement:\n");
+
+    // Step 3: Move the disk head in the upward direction first (toward higher cylinder numbers)
+    // This simulates the C-SCAN algorithm moving in one direction (right/up)
+    for (i = index; i < n; i++) {
+        printf("%d ", req[i]);
+        total += abs(req[i] - head);  // Calculate distance moved
+        head = req[i];                // Update head position
+    }
+
+    // Step 4: Perform a circular jump from the highest request to the lowest request
+    // In C-SCAN, after reaching the end, the head jumps back to the start without servicing
+    total += abs(req[n - 1] - req[0]);  // Add jump distance
+    head = req[0];                      // Reset head to lowest request
+    printf(" | jump | ");               // Visual representation of jump in output
+
+    // Step 5: Continue servicing the remaining requests from the beginning (lowest cylinder)
+    for (i = 0; i < index; i++) {
+        printf("%d ", req[i]);
+        total += abs(req[i] - head);  // Calculate head movement
+        head = req[i];                // Update head position
+    }
+
+    // Step 6: Display total and average head movement
+    printf("\n\nTotal Head Movement = %d Cylinders\n", total);
+    printf("Average Head Movement = %.2f\n", (float)total / n);
+
+    return 0;  // Successful program termination
+}

@@ -1,0 +1,103 @@
+#include <stdio.h>
+
+int main() {
+    int n, m;
+
+    // Step 1: Input the number of processes (n) and resources (m)
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    printf("Enter number of resources: ");
+    scanf("%d", &m);
+
+    // Declaration of matrices and arrays:
+    // alloc[][]  → Allocation Matrix (current allocation of resources)
+    // max[][]    → Maximum Matrix (maximum demand of each process)
+    // need[][]   → Need Matrix (resources still needed by each process)
+    // avail[]    → Available Resources
+    // finish[]   → Flag array to track if process has completed
+    // safeSeq[]  → Stores the final safe sequence
+    int alloc[n][m], max[n][m], need[n][m], avail[m];
+    int finish[n], safeSeq[n];
+
+    // Step 2: Input the Allocation Matrix (resources currently allocated)
+    printf("\nEnter Allocation Matrix (%d x %d):\n", n, m);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            scanf("%d", &alloc[i][j]);
+
+    // Step 3: Input the Maximum Matrix (maximum resources each process may need)
+    printf("\nEnter Maximum Matrix (%d x %d):\n", n, m);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            scanf("%d", &max[i][j]);
+
+    // Step 4: Input Available Resources (resources currently available in the system)
+    printf("\nEnter Available Resources (%d values):\n", m);
+    for (int j = 0; j < m; j++)
+        scanf("%d", &avail[j]);
+
+    // Step 5: Calculate the Need Matrix using the formula:
+    // Need[i][j] = Max[i][j] - Alloc[i][j]
+    printf("\n--- Need Matrix ---\n");
+    for (int i = 0; i < n; i++) {
+        finish[i] = 0;  // Initialize all processes as unfinished
+        for (int j = 0; j < m; j++) {
+            need[i][j] = max[i][j] - alloc[i][j];
+            printf("%d ", need[i][j]);  // Display the need matrix
+        }
+        printf("\n");
+    }
+
+    // Step 6: Apply Banker's Safety Algorithm
+    // Purpose: To check whether a safe sequence exists
+    int count = 0;  // Count of processes included in the safe sequence
+
+    while (count < n) {
+        int found = 0;  // Flag to check if any process can be allocated in this iteration
+
+        // Loop through all processes to find a process that can safely execute
+        for (int p = 0; p < n; p++) {
+            if (finish[p] == 0) {  // Process not yet finished
+                int canAllocate = 1;
+
+                // Check if all needed resources are available
+                for (int j = 0; j < m; j++) {
+                    if (need[p][j] > avail[j]) {
+                        canAllocate = 0;  // Not enough resources
+                        break;
+                    }
+                }
+
+                // If resources can be allocated safely
+                if (canAllocate) {
+                    // Simulate allocation: release resources after process finishes
+                    for (int j = 0; j < m; j++)
+                        avail[j] += alloc[p][j];
+
+                    // Add this process to the safe sequence
+                    safeSeq[count++] = p;
+
+                    // Mark the process as finished
+                    finish[p] = 1;
+
+                    // Mark that a safe process was found this round
+                    found = 1;
+                }
+            }
+        }
+
+        // If no process could be safely allocated in this pass → unsafe state
+        if (!found) {
+            printf("\nSystem is in an UNSAFE state.\n");
+            return 0;
+        }
+    }
+
+    // Step 7: If all processes could finish → system is safe
+    printf("\nSystem is in a SAFE state.\nSafe Sequence: ");
+    for (int i = 0; i < n; i++)
+        printf("P%d ", safeSeq[i]);  // Print the safe execution order
+    printf("\n");
+
+    return 0;
+}

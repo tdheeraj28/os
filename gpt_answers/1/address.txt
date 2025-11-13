@@ -1,0 +1,84 @@
+#!/bin/bash
+echo "Address book program"
+echo "Enter the file name:"
+read fname
+touch $fname
+
+while true
+do 
+    echo
+    echo "1) Create address book"
+    echo "2) View address book"
+    echo "3) Insert a record"
+    echo "4) Delete a record"
+    echo "5) Modify a record"
+    echo "6) Exit"
+    echo
+    echo "Enter your choice:"
+    read choice
+
+    case $choice in
+        1)
+            echo "Name | Phone | Email" > $fname
+            echo "Enter the number of records:"
+            read n
+            for ((i=1; i<=n; i++))
+            do
+                echo "Enter Name:"
+                read name
+                echo "Enter Phone:"
+                read phone
+                echo "Enter Email:"
+                read email
+                echo "$name | $phone | $email" >> $fname
+            done
+            echo "Done successfully"
+            ;;
+        
+        2)
+            echo "Your address book:"
+            cat $fname
+            ;;
+        
+        3)
+            echo "Enter Name:"
+            read name
+            echo "Enter Phone:"
+            read phone
+            echo "Enter Email:"
+            read email
+            echo "$name | $phone | $email" >> $fname
+            echo "Record added successfully"
+            ;;
+        
+        4)
+            echo "Enter name to delete:"
+            read name
+            grep -v "$name" $fname > temp && mv temp $fname
+            echo "Record deleted"
+            ;;
+        
+        5)
+            echo "Enter the name to modify:"
+            read name
+            grep -v "$name" $fname > temp && mv temp $fname
+            echo "Enter new Name:"
+            read new_name
+            echo "Enter new Phone:"
+            read new_phone
+            echo "Enter new Email:"
+            read new_email
+            echo "$new_name | $new_phone | $new_email" >> $fname
+            echo "Record modified successfully"
+            ;;
+        
+        6)
+            echo "Exiting program"
+            break
+            ;;
+        
+        *)
+            echo "Invalid choice"
+            ;;
+    esac
+done

@@ -1,0 +1,28 @@
+#include <stdio.h>      // Standard input-output functions
+#include <stdlib.h>     // For general utilities (like exit)
+#include <unistd.h>     // For system calls like write(), close()
+#include <fcntl.h>      // For file control options like open()
+#include <sys/stat.h>   // For file permission and FIFO creation functions
+
+int main() {
+    int fd;                 // File descriptor for the FIFO
+    char str[200];          // Buffer to store the input string
+
+    // Create a named pipe (FIFO) called "fifo1" with read/write permissions
+    // 0666 gives read/write permission to owner, group, and others
+    mkfifo("fifo1", 0666);
+
+    printf("Enter sentences (use Ctrl+D to end):\n");
+
+    // Open FIFO for writing only (blocks until another process opens it for reading)
+    fd = open("fifo1", O_WRONLY);
+
+    // Continuously read user input line by line and write it into FIFO
+    while (fgets(str, sizeof(str), stdin))
+        write(fd, str, sizeof(str)); // Write entire buffer (200 bytes) into FIFO each time
+
+    // Close the FIFO after writing is complete
+    close(fd);
+
+    return 0; // Successful program termination
+}

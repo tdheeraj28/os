@@ -1,0 +1,58 @@
+#include <stdio.h>       // Standard I/O functions
+#include <pthread.h>     // For thread creation and synchronization
+#include <unistd.h>      // For sleep() function
+
+#define N 5              // Total number of philosophers (and chopsticks)
+
+// Declare N mutex locks, each representing a chopstick
+pthread_mutex_t chopstick[N];
+
+// Function executed by each philosopher thread
+void *philosopher(void *num) {
+    int id = *(int *)num;          // Get philosopher ID (0 to N-1)
+    int left = id;                 // Left chopstick index
+    int right = (id + 1) % N;      // Right chopstick index (wraps around for last philosopher)
+
+    // Infinite loop to simulate continuous thinking and eating
+    while(1) {
+        printf("Philosopher %d is thinking 💭\n", id + 1);
+        sleep(1);  // Simulate thinking time
+
+        // Pick up left and right chopsticks (acquire locks)
+        pthread_mutex_lock(&chopstick[left]);
+        pthread_mutex_lock(&chopstick[right]);
+
+        // Eating section — critical region shared between philosophers
+        printf("Philosopher %d is eating 🍝\n", id + 1);
+        sleep(2);  // Simulate eating time
+
+        // Put down right and left chopsticks (release locks)
+        pthread_mutex_unlock(&chopstick[right]);
+        pthread_mutex_unlock(&chopstick[left]);
+    }
+}
+
+int main() {
+    pthread_t philo[N];  // Thread array for philosophers
+    int id[N];           // ID numbers for each philosopher
+
+    // Initialize all chopsticks (mutex locks)
+    for (int i = 0; i < N; i++)
+        pthread_mutex_init(&chopstick[i], NULL);
+
+    // Create N philosopher threads
+    for (int i = 0; i < N; i++) {
+        id[i] = i;
+        pthread_create(&philo[i], NULL, philosopher, &id[i]);
+    }
+
+    // Wait for all philosopher threads (never ends realistically)
+    for (int i = 0; i < N; i++)
+        pthread_join(philo[i], NULL);
+
+    // Destroy all mutex locks (cleanup, not reached due to infinite loop)
+    for (int i = 0; i < N; i++)
+        pthread_mutex_destroy(&chopstick[i]);
+
+    return 0;
+}

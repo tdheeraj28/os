@@ -1,0 +1,124 @@
+#include <stdio.h>  // Header file for standard input/output functions
+
+// Function to find the Least Recently Used (LRU) page
+int findLRU(int time[], int n) {
+    int min = time[0], pos = 0;
+    // Loop through all frames to find the smallest timestamp
+    // (The page with the smallest time value was used the longest time ago)
+    for (int i = 1; i < n; i++) {
+        if (time[i] < min) {
+            min = time[i];
+            pos = i;  // Store the position of the least recently used page
+        }
+    }
+    return pos;  // Return index of the LRU page to replace
+}
+
+int main() {  // Main function — program execution starts here
+    // Page reference string and parameters
+    int pages[20] = {1, 2, 1, 5, 1, 5, 4, 1, 2, 2, 1, 4, 3, 4, 5, 2, 1};
+    int n = 17, frames = 3;
+
+    // f[] → stores the pages currently in memory (frames)
+    // time[] → stores the time counter for LRU tracking
+    int f[3], time[3], count = 0, faults = 0, flag, counter = 0;
+
+    // ---------- FCFS (First Come First Serve) ----------
+    printf("\n--- FCFS Page Replacement ---\n");
+
+    // Initialize all frames as empty (-1 means no page loaded)
+    for (int i = 0; i < frames; i++)
+        f[i] = -1;
+
+    // Process each page one by one from the reference string
+    for (int i = 0; i < n; i++) {
+        flag = 0;
+
+        // Check if the current page is already present in any frame
+        for (int j = 0; j < frames; j++) {
+            if (f[j] == pages[i]) {
+                flag = 1;  // Page found — no fault
+                break;
+            }
+        }
+
+        // If page is not found → page fault occurs
+        if (!flag) {
+            // Replace page in circular FCFS order (oldest page first)
+            f[count % frames] = pages[i];
+            count++;   // Move to next frame for the next replacement
+            faults++;  // Increment total page fault count
+        }
+
+        // Display current frame contents after processing each page
+        printf("After page %2d: ", pages[i]);
+        for (int j = 0; j < frames; j++) {
+            if (f[j] != -1)
+                printf("%d ", f[j]);
+            else
+                printf("- ");
+        }
+        printf("\n");
+    }
+    printf("Total Page Faults (FCFS): %d\n", faults);
+
+    // ---------- LRU (Least Recently Used) ----------
+    printf("\n--- LRU Page Replacement ---\n");
+
+    // Reset all frames to empty for the next algorithm
+    for (int i = 0; i < frames; i++)
+        f[i] = -1;
+
+    faults = 0;
+    counter = 0;  // Used to record the order of page use (like a clock)
+
+    // Traverse through all pages in the reference string
+    for (int i = 0; i < n; i++) {
+        flag = 0;
+
+        // Check if the current page is already loaded in any frame
+        for (int j = 0; j < frames; j++) {
+            if (f[j] == pages[i]) {
+                flag = 1;           // Page hit — no replacement
+                time[j] = ++counter;  // Update the "recent use" time
+                break;
+            }
+        }
+
+        // If page not found in any frame → page fault
+        if (!flag) {
+            int pos = -1;
+
+            // Check for an empty frame first
+            for (int j = 0; j < frames; j++) {
+                if (f[j] == -1) {
+                    pos = j;  // Empty slot found
+                    break;
+                }
+            }
+
+            // If no empty frame → find the least recently used page to replace
+            if (pos == -1)
+                pos = findLRU(time, frames);
+
+            // Replace the page and update time
+            f[pos] = pages[i];
+            time[pos] = ++counter;
+            faults++;  // Increment page fault count
+        }
+
+        // Display current frame contents after processing each page
+        printf("After page %2d: ", pages[i]);
+        for (int j = 0; j < frames; j++) {
+            if (f[j] != -1)
+                printf("%d ", f[j]);
+            else
+                printf("- ");
+        }
+        printf("\n");
+    }
+
+    printf("Total Page Faults (LRU): %d\n", faults);
+
+    return 0;  // Program ends successfully
+}
